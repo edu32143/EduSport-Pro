@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>EduSport Pro - Ultimate V3</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    
+    <style>
+        /* ==========================================================================
+           1. DESIGN SYSTEM & VARIÁVEIS (PREMIUM DARK MODE)
+           ========================================================================== */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&display=swap');
+        
+        :root {
+            /* Cores de Fundo e Painéis */
+            --bg-dark: #0b1120;        
+            --bg-panel: rgba(30, 41, 59, 0.75);       
+            --bg-panel-hover: rgba(51, 65, 85, 0.85); 
+            
+            /* Textos */
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            
+            /* Cores Funcionais */
+            --color-learn: #3b82f6;    /* Azul: Teoria */
+            --color-quiz: #10b981;     /* Verde: Quiz/Acerto */
+            --color-challenge: #8b5cf6;/* Roxo: Desafio/Bot */
+            --color-alert: #ef4444;    /* Vermelho: Erro/Bloqueado */
+            --color-xp: #fbbf24;       /* Amarelo: XP */
+
+            /* Efeitos Glassmorphism Premium */
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --border-radius: 18px;
+            --shadow-soft: 0 10px 40px -10px rgba(0, 0, 0, 0.7);
+            --shadow-glow: 0 0 25px var(--theme-color);
+            
+            --theme-color: var(--color-learn); 
+        }
+
+        /* ==========================================================================
+           2. RESET E LAYOUT GLOBAL
+           ========================================================================== */
+        * { 
+            margin: 0; padding: 0; box-sizing: border-box; 
+            font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            width: 100vw; height: 100vh; overflow: hidden; 
+            background-color: var(--bg-dark); color: var(--text-main);
+            display: flex; justify-content: center;
+        }
+
+        #particles-bg { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -2; pointer-events: none; }
+        
+        .ambient-glow { 
+            position: fixed; width: 80vw; height: 80vw; 
+            background: radial-gradient(circle, var(--theme-color) 0%, transparent 50%); 
+            top: 50%; left: 50%; transform: translate(-50%, -50%); 
+            z-index: -1; opacity: 0.12; filter: blur(120px); pointer-events: none; 
+            transition: background 0.8s ease, opacity 0.8s ease; 
+        }
+
+        #app { 
+            max-width: 1000px; width: 100%; height: 100%; 
+            display: flex; flex-direction: column; padding: 1rem; position: relative;
+        }
+
+        .glass { 
+            background: var(--bg-panel); backdrop-filter: blur(20px); 
+            -webkit-backdrop-filter: blur(20px); border: 1px solid var(--glass-border); 
+            border-radius: var(--border-radius); box-shadow: var(--shadow-soft); 
+        }
+
+        /* ==========================================================================
+           3. UI CONTROLS & TYPOGRAPHY
+           ========================================================================== */
+        header { 
+            display: flex; justify-content: space-between; align-items: center; 
+            padding: 0.8rem 1.2rem; margin-bottom: 1rem; flex-shrink: 0; 
+            border-bottom: 3px solid var(--theme-color); transition: border-color 0.4s ease;
+        }
+        
+        .header-logo { display: flex; align-items: center; gap: 10px; font-weight: 900; font-size: 1.2rem; letter-spacing: -0.5px; }
+        .player-state { display: flex; align-items: center; gap: 12px; background: rgba(0,0,0,0.4); padding: 0.4rem 1rem; border-radius: 50px; border: 1px solid var(--glass-border); }
+        .xp-badge { color: var(--color-xp); font-weight: 700; font-size: 1rem; display: flex; align-items: center; gap: 6px; }
+        .level-badge { background: var(--theme-color); padding: 2px 10px; border-radius: 20px; font-size: 0.8rem; font-weight: 700; transition: background 0.4s ease;}
+
+        .btn { 
+            background: rgba(255,255,255,0.05); border: 1px solid var(--glass-border); 
+            color: #fff; padding: 0.8rem 1.5rem; border-radius: 12px; cursor: pointer; 
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1); font-weight: 600; 
+            display: inline-flex; align-items: center; justify-content: center; gap: 8px; 
+            font-size: 0.95rem; outline: none;
+        }
+        .btn:hover:not(:disabled) { background: var(--theme-color); border-color: var(--theme-color); transform: translateY(-3px) scale(1.02); box-shadow: var(--shadow-glow); }
+        .btn:active:not(:disabled) { transform: scale(0.96); }
+        .btn:disabled { opacity: 0.4; cursor: not-allowed; filter: grayscale(100%); }
+        .btn-outline { background: transparent; border-color: var(--text-muted); color: var(--text-muted); }
+        .btn-outline:hover:not(:disabled) { background: rgba(255,255,255,0.1); color: #fff; border-color: #fff; box-shadow: none; }
+
+        .title-main { font-size: clamp(1.5rem, 3.5vw, 2.2rem); font-weight: 900; text-align: center; margin-bottom: 0.3rem; letter-spacing: -1px; flex-shrink: 0; }
+        .subtitle { text-align: center; color: var(--text-muted); font-size: clamp(0.95rem, 2vw, 1.1rem); margin-bottom: 1.5rem; flex-shrink: 0; font-weight: 400;}
+        
+        .scrollable-content { 
+            flex: 1; overflow-y: auto; padding-bottom: 1rem; 
+            display: flex; flex-direction: column; gap: 1.2rem; 
+            padding-right: 6px; scroll-behavior: smooth;
+        }
+        .scrollable-content::-webkit-scrollbar { width: 6px; }
+        .scrollable-content::-webkit-scrollbar-track { background: rgba(0,0,0,0.2); border-radius: 10px; }
+        .scrollable-content::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 10px; }
+        .scrollable-content::-webkit-scrollbar-thumb:hover { background: var(--theme-color); }
+
+        /* ==========================================================================
+           4. CARDS, MENUS E TELAS
+           ========================================================================== */
+        .screen { display: none; opacity: 0; transform: translateY(10px) scale(0.98); transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1); flex: 1; flex-direction: column; overflow: hidden; }
+        .screen.active { display: flex; opacity: 1; transform: translateY(0) scale(1); }
+
+        .grid-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.2rem; }
+        
+        .card { 
+            padding: 2rem 1.5rem; text-align: center; cursor: pointer; transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1); 
+            position: relative; overflow: hidden; border-top: 4px solid var(--card-color, var(--theme-color)); 
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+        }
+        .card:hover { transform: translateY(-5px); box-shadow: 0 15px 30px rgba(0,0,0,0.5); background: var(--bg-panel-hover); border-top-width: 6px;}
+        .card i { font-size: 2.8rem; margin-bottom: 1rem; color: var(--card-color, var(--theme-color)); transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        .card:hover i { transform: scale(1.15) rotate(-5deg); filter: drop-shadow(0 0 12px var(--card-color, var(--theme-color))); }
+
+        /* Estilo para Tópicos (Fases) Bloqueados */
+        .topic-btn { 
+            padding: 1.2rem 1.5rem; font-size: 1.1rem; font-weight: 700; 
+            flex-direction: row; justify-content: flex-start; gap: 15px; 
+            border-left: 5px solid var(--topic-color); border-top: 1px solid var(--glass-border); 
+        }
+        .topic-btn.locked { opacity: 0.5; filter: grayscale(100%); pointer-events: none; border-color: var(--glass-border); }
+        .topic-btn.locked i { color: var(--text-muted) !important; }
+
+        /* ==========================================================================
+           5. MÓDULO APRENDER E QUIZ
+           ========================================================================== */
+        .bot-panel { 
+            display: flex; gap: 1.2rem; padding: 1.2rem; align-items: flex-start; 
+            border-left: 4px solid var(--theme-color); flex-shrink: 0; background: rgba(0,0,0,0.3);
+        }
+        .bot-avatar { 
+            width: 60px; height: 60px; min-width: 60px; font-size: 2.2rem; 
+            display: flex; justify-content: center; align-items: center; 
+            background: linear-gradient(135deg, rgba(255,255,255,0.05), rgba(0,0,0,0.6)); 
+            border-radius: 50%; border: 2px solid var(--theme-color);
+            box-shadow: 0 0 20px rgba(59, 130, 246, 0.2); animation: pulse-avatar 2s infinite alternate ease-in-out; 
+        }
+        @keyframes pulse-avatar { 0% { box-shadow: 0 0 10px var(--theme-color); } 100% { box-shadow: 0 0 25px var(--theme-color); } }
+        
+        .bot-content { flex: 1; display: flex; flex-direction: column; gap: 0.8rem; }
+        .bot-text { font-size: clamp(1rem, 2vw, 1.1rem); line-height: 1.6; font-weight: 300; color: #f1f5f9; }
+        .chunk-controls { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 5px; }
+
+        .quiz-panel { animation: slideUp 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; padding: 1.5rem; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .quiz-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.8rem; font-weight: 700; color: var(--text-muted); font-size: 0.9rem;}
+        .progress-bar-bg { width: 100%; height: 6px; background: rgba(255,255,255,0.1); border-radius: 10px; margin-bottom: 1.2rem; overflow: hidden; }
+        .progress-bar { height: 100%; width: 0%; background: var(--color-quiz); transition: width 0.4s ease; }
+        
+        .q-text { font-size: clamp(1.1rem, 2.5vw, 1.3rem); font-weight: 700; margin-bottom: 1.2rem; text-align: left; line-height: 1.4;}
+        .options-grid { display: grid; gap: 0.8rem; }
+        .opt-btn { 
+            padding: 1rem 1.2rem; background: rgba(0,0,0,0.35); border: 2px solid var(--glass-border); 
+            border-radius: 12px; color: #e2e8f0; font-size: 1rem; cursor: pointer; transition: 0.2s; 
+            text-align: left; display: flex; align-items: center; gap: 12px; font-weight: 500;
+        }
+        .opt-btn:hover:not(:disabled) { background: rgba(255,255,255,0.08); border-color: var(--color-quiz); transform: translateX(5px); }
+        .opt-btn.correct { background: rgba(16, 185, 129, 0.15) !important; border-color: var(--color-quiz) !important; color: var(--color-quiz); }
+        .opt-btn.wrong { background: rgba(239, 68, 68, 0.15) !important; border-color: var(--color-alert) !important; color: var(--color-alert); animation: shake 0.4s cubic-bezier(.36,.07,.19,.97) both; }
+        .opt-btn.reveal { border-color: var(--color-quiz) !important; border-style: dashed;}
+        @keyframes shake { 10%, 90% { transform: translate3d(-2px, 0, 0); } 20%, 80% { transform: translate3d(4px, 0, 0); } 30%, 50%, 70% { transform: translate3d(-6px, 0, 0); } 40%, 60% { transform: translate3d(6px, 0, 0); } }
+
+        /* ==========================================================================
+           6. MÓDULO DESAFIO OTIMIZADO (SEM SCROLL)
+           ========================================================================== */
+        /* Configuração (Setup) */
+        #chal-setup-panel { text-align: center; margin: auto; padding: 2rem; max-width: 600px; }
+        
+        /* Container do Jogo ativo */
+        #chal-game-panel { display: none; flex: 1; flex-direction: column; overflow: hidden; }
+
+        .bot-taunt-box {
+            background: rgba(139, 92, 246, 0.1); border: 1px solid rgba(139, 92, 246, 0.3);
+            border-radius: 10px; padding: 0.8rem; margin-bottom: 0.8rem; flex-shrink: 0;
+            text-align: center; font-style: italic; font-weight: 600;
+            color: var(--color-challenge); font-size: 1rem;
+            animation: fadeIn 0.5s ease; display: flex; align-items: center; justify-content: center; gap: 8px;
+        }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: translateY(0); } }
+
+        .scoreboard { display: flex; justify-content: space-between; align-items: center; padding: 0.8rem 1.5rem; margin-bottom: 0.8rem; flex-shrink: 0; border-radius: 14px; background: rgba(0,0,0,0.5); border: 1px solid var(--glass-border);}
+        .score-box { text-align: center; flex: 1;}
+        .score-name { font-size: 0.85rem; font-weight:700; text-transform: uppercase; letter-spacing: 1px; color: var(--text-muted); margin-bottom: 2px;}
+        .score-val { font-size: 2.2rem; font-weight: 900; text-shadow: 0 0 15px currentColor; line-height: 1;}
+        .score-vs { font-size: 1.2rem; font-weight: 900; color: var(--text-muted); padding: 0 15px;}
+
+        .timer-hud { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; }
+        .timer-bar-bg { width: 100%; height: 8px; background: rgba(255,255,255,0.08); border-radius: 5px; overflow: hidden; margin-bottom: 1rem;}
+        .timer-bar { height: 100%; width: 100%; background: var(--color-challenge); transition: width 1s linear; }
+        
+        /* O Quiz no desafio deve preencher o espaço restante */
+        #chal-arena { flex: 1; display: flex; flex-direction: column; overflow-y: auto; padding: 1.2rem;}
+        
+        .bot-thinking { flex: 1; display: flex; justify-content: center; align-items: center; gap: 10px; color: var(--color-challenge); font-weight: 800; font-size: 1.2rem; text-transform: uppercase;}
+        .dot-flashing { position: relative; width: 10px; height: 10px; border-radius: 5px; background-color: var(--color-challenge); animation: dot-flashing 1s infinite linear alternate; animation-delay: 0.5s; }
+        .dot-flashing::before, .dot-flashing::after { content: ''; display: inline-block; position: absolute; top: 0; width: 10px; height: 10px; border-radius: 5px; background-color: var(--color-challenge); animation: dot-flashing 1s infinite alternate; }
+        .dot-flashing::before { left: -18px; animation-delay: 0s; }
+        .dot-flashing::after { left: 18px; animation-delay: 1s; }
+        @keyframes dot-flashing { 0% { opacity: 0.2; transform: scale(0.8); } 50%, 100% { opacity: 1; transform: scale(1.2); } }
+
+        /* Overlays / Popups */
+        .overlay-screen { 
+            position: fixed; top:0; left:0; width:100vw; height:100vh; 
+            background: rgba(11, 17, 32, 0.95); z-index: 9999; 
+            display: flex; flex-direction: column; justify-content: center; align-items: center; 
+            color: #fff; opacity: 0; pointer-events: none; transition: opacity 0.4s ease; backdrop-filter: blur(12px);
+        }
+        .overlay-screen.active { opacity: 1; pointer-events: all; }
+        .overlay-content { text-align: center; animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); max-width: 90%;}
+        @keyframes popIn { 0% { transform: scale(0.6); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+
+        @media (max-width: 600px) {
+            header { flex-direction: column; gap: 10px; }
+            .score-vs { transform: rotate(90deg); padding: 5px 0; font-size: 1rem;}
+            .score-val { font-size: 2rem; }
+            .opt-btn { padding: 0.8rem 1rem; font-size: 0.95rem;}
+        }
+    </style>
+</head>
+<body>
+    <canvas id="particles-bg"></canvas>
+    <div class="ambient-glow" id="ambient-glow"></div>
+
+    <div id="app">
+        <header class="glass" id="main-header">
+            <div class="header-logo">
+                <i class="fa-solid fa-graduation-cap" style="color: var(--theme-color);"></i>
+                EduSport Pro
+            </div>
+            <div class="player-state">
+                <div class="xp-badge" id="hud-xp"><i class="fa-solid fa-bolt"></i> 0 XP</div>
+                <div class="level-badge" id="hud-level">Lvl 1</div>
+            </div>
+            <button class="btn btn-outline" style="padding: 0.5rem 1rem; font-size: 0.85rem;" onclick="UI.goHome()">
+                <i class="fa-solid fa-house"></i> Início
+            </button>
+        </header>
+
+        <section id="screen-home" class="screen active">
+            <h2 class="title-main">Jornada de Aprendizado</h2>
+            <p class="subtitle">Complete as fases para evoluir seu conhecimento</p>
+            
+            <div class="scrollable-content" style="justify-content: center;">
+                <div class="grid-cards" style="grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));">
+                    <div class="card glass" style="--card-color: var(--color-learn);" onclick="UI.openList('learn')">
+                        <i class="fa-solid fa-book-open-reader"></i>
+                        <h3>Fase Teórica</h3>
+                        <p class="subtitle" style="font-size:0.85rem; margin:8px 0 0;">Aprenda os conceitos guiados pelo Robô.</p>
+                    </div>
+                    <div class="card glass" style="--card-color: var(--color-quiz);" onclick="UI.openList('quiz')">
+                        <i class="fa-solid fa-list-check"></i>
+                        <h3>Avaliação Mestre</h3>
+                        <p class="subtitle" style="font-size:0.85rem; margin:8px 0 0;">Teste com 10 questões profundas. (Gera XP)</p>
+                    </div>
+                    <div class="card glass" style="--card-color: var(--color-challenge);" onclick="ChallengeModule.setup()">
+                        <i class="fa-solid fa-robot"></i>
+                        <h3>Arena vs EduBot</h3>
+                        <p class="subtitle" style="font-size:0.85rem; margin:8px 0 0;">A Inteligência Artificial te desafia. Escolha a dificuldade.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="screen-list" class="screen">
+            <h2 class="title-main" id="list-title">Mapa de Tópicos</h2>
+            <p class="subtitle" id="list-subtitle"></p>
+            <div class="scrollable-content">
+                <div class="grid-cards" id="topics-grid" style="grid-template-columns: 1fr;"></div>
+            </div>
+        </section>
+
+        <section id="screen-learn" class="screen">
+            <h2 class="title-main" id="learn-title" style="font-size: 1.8rem;"></h2>
+            <div class="scrollable-content" id="learn-scroll-area">
+                <div class="bot-panel glass">
+                    <div class="bot-avatar"><i class="fa-solid fa-robot" style="color: var(--color-learn);"></i></div>
+                    <div class="bot-content">
+                        <div class="bot-text" id="learn-text">Iniciando protocolo...</div>
+                        <div class="chunk-controls">
+                            <button class="btn" style="background: var(--color-learn); border-color: var(--color-learn);" onclick="LearnModule.nextChunk()" id="btn-next-chunk">
+                                Próximo <i class="fa-solid fa-arrow-right"></i>
+                            </button>
+                            <button class="btn btn-outline" onclick="LearnModule.skipAudio()" id="btn-skip-audio">
+                                <i class="fa-solid fa-volume-xmark"></i> Silenciar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div id="learn-quiz-container"></div>
+            </div>
+        </section>
+
+        <section id="screen-quiz" class="screen">
+            <h2 class="title-main" id="quiz-title" style="font-size: 1.8rem;">Avaliação</h2>
+            <div class="scrollable-content" id="quiz-container-main" style="justify-content: flex-start;">
+                </div>
+        </section>
+
+        <section id="screen-challenge" class="screen">
+            <h2 class="title-main" style="color: var(--color-challenge); font-size: 1.8rem; letter-spacing: -1px; flex-shrink:0; margin-bottom:10px;">ARENA IA</h2>
+            
+            <div id="chal-setup-panel" class="glass">
+                <i class="fa-solid fa-microchip" style="font-size: 3.5rem; color: var(--color-challenge); margin-bottom: 1rem;"></i>
+                <h3 style="margin-bottom: 0.5rem; font-size: 1.4rem;">Configure a Batalha</h3>
+                <p style="color: var(--text-muted); margin-bottom: 1.5rem; font-size: 0.95rem;">O EduBot sorteará perguntas de <strong>todos os temas desbloqueados</strong>. Quantas rodadas você aguenta?</p>
+                <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
+                    <button class="btn btn-outline" onclick="ChallengeModule.start(5)">5 Q</button>
+                    <button class="btn btn-outline" onclick="ChallengeModule.start(10)">10 Q</button>
+                    <button class="btn btn-outline" onclick="ChallengeModule.start(15)">15 Q</button>
+                    <button class="btn btn-outline" onclick="ChallengeModule.start(20)">20 Q</button>
+                </div>
+            </div>
+
+            <div id="chal-game-panel">
+                <div class="bot-taunt-box" id="chal-taunt">
+                    <i class="fa-solid fa-comment-dots"></i> <span id="chal-taunt-text">Preparando sistema...</span>
+                </div>
+
+                <div class="scoreboard glass">
+                    <div class="score-box" style="color: var(--color-xp);">
+                        <div class="score-name" id="chal-player-name">Você</div>
+                        <div class="score-val" id="chal-score-player">0</div>
+                    </div>
+                    <div class="score-vs">VS</div>
+                    <div class="score-box" style="color: var(--color-alert);">
+                        <div class="score-name">EduBot</div>
+                        <div class="score-val" id="chal-score-bot">0</div>
+                    </div>
+                </div>
+                
+                <div class="quiz-panel glass" id="chal-arena" style="display:block; animation:none; padding: 1rem;">
+                    <div class="timer-hud">
+                        <span id="chal-topic-tag" style="font-weight:700; color:var(--text-muted); font-size: 0.85rem;"></span>
+                        <span id="chal-timer-text" style="font-weight:900; font-size:1.3rem; color: var(--color-challenge);">10s</span>
+                    </div>
+                    <div class="timer-bar-bg"><div class="timer-bar" id="chal-timer-bar"></div></div>
+                    
+                    <div class="q-text" id="chal-q-text" style="font-size: 1.05rem; margin-bottom: 1rem;"></div>
+                    <div class="options-grid" id="chal-options" style="gap: 0.6rem;"></div>
+                </div>
+
+                <div class="glass" id="chal-bot-thinking" style="display:none; flex:1;">
+                    <div class="bot-thinking">
+                        <i class="fa-solid fa-microchip"></i> EduBot Analisando
+                        <div class="dot-flashing"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <div id="overlay-msg" class="overlay-screen">
+        <div class="overlay-content">
+            <i id="overlay-icon" class="fa-solid fa-unlock" style="font-size: 4rem; color: var(--color-xp); margin-bottom: 1rem;"></i>
+            <h1 id="overlay-title" style="font-size: 2.5rem; font-weight: 900; margin-bottom: 0.5rem; letter-spacing: -1px;">Nova Fase!</h1>
+            <p id="overlay-desc" style="font-size: 1.1rem; color: var(--text-muted); margin-bottom: 2rem;">Você desbloqueou um novo módulo de estudo.</p>
+            <button class="btn" style="background: var(--color-xp); border-color: var(--color-xp); color: #000; font-size: 1.1rem;" onclick="UI.closeOverlay()">
+                Continuar <i class="fa-solid fa-check-double"></i>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        /* ==========================================================================
+           1. DATABASE DE CONTEÚDO (EXTENSA E EDUCACIONAL)
+           ========================================================================== */
+        const TOPIC_ORDER = ['jogo_esporte', 'historia_sociedade', 'midia_esporte', 'dimensoes_sociais'];
+
+        const DB = {
+            jogo_esporte: {
+                id: 'jogo_esporte', name: 'Fase 1: Jogo vs Esporte', icon: 'fa-gamepad', color: '#3b82f6',
+                learnChunks: [
+                    "Bem-vindo! Vamos entender a diferença fundamental entre Jogo e Esporte. Para isso, viajaremos até a obra de Johan Huizinga, de 1938.",
+                    "Huizinga cunhou o termo 'Homo Ludens', que significa 'o homem que joga'. Segundo ele, o jogo é uma função vital, primária e antecede a própria cultura.",
+                    "Jogamos porque é uma atividade livre, voluntária e criadora de ordem. O jogo cria um 'mundo próprio' temporário, trazendo sentido, risco e incerteza.",
+                    "Mas como o jogo vira o Esporte Moderno que conhecemos hoje? Isso ocorreu na Inglaterra do século 19, liderado pelo educador Thomas Arnold.",
+                    "Arnold pegou os jogos populares e os institucionalizou nas escolas da burguesia, inserindo características que definem o esporte moderno.",
+                    "As características do Esporte Moderno incluem: Regras fixas e universais, postulado de igualdade formal de chances entre jogadores e criação de espaços próprios (estádios, quadras)."
+                ],
+                quiz: [
+                    { q: "Qual a obra clássica de Johan Huizinga de 1938 sobre o jogo?", opts: ["O Manifesto do Esporte", "Homo Sapiens", "Homo Ludens", "O Jogo da Vida"], a: 2 },
+                    { q: "Segundo Huizinga, o jogo é exclusivo dos seres humanos?", opts: ["Sim, apenas humanos jogam.", "Não, antecede a cultura e está nos animais.", "Apenas adultos jogam.", "Sim, surgiu com o esporte moderno."], a: 1 },
+                    { q: "Qual destas NÃO é uma característica do jogo para Huizinga?", opts: ["Atividade obrigatória e remunerada", "Ato livre e voluntário", "Criação de ordem", "Busca por prazer e diversão"], a: 0 },
+                    { q: "Quem foi o educador inglês responsável pelo processo de esportivização no século 19?", opts: ["Filipe Noel Baker", "Thomas Arnold", "Pierre de Coubertin", "Johan Huizinga"], a: 1 },
+                    { q: "O postulado de 'igualdade formal' no esporte moderno significa:", opts: ["Todos ganham o mesmo salário", "Igualdade de chances entre os jogadores", "Todos usam o mesmo uniforme", "Empate obrigatório"], a: 1 },
+                    { q: "A criação de estádios, quadras e pistas representa qual característica do esporte moderno?", opts: ["Autonomização do espaço", "Ludicidade extrema", "Regras flexíveis", "Educação escolar"], a: 0 },
+                    { q: "As regras no esporte moderno diferem das regras do jogo porque:", opts: ["São inventadas na hora", "São fixas e potencialmente universais", "Não existem punições", "Apenas o juiz conhece"], a: 1 },
+                    { q: "A frase 'o jogo cria um mundo próprio' significa que:", opts: ["O jogo é um caos", "Interrompe a vida cotidiana criando ordem", "Ocorre apenas na TV", "O jogo dura para sempre"], a: 1 },
+                    { q: "Na concepção de Thomas Arnold, os esportes foram usados para:", opts: ["Gerar lucro", "Processo educativo construindo fairplay", "Preparação para a guerra", "Exclusão social"], a: 1 },
+                    { q: "No esporte moderno, o tempo e o calendário das competições são:", opts: ["Livres", "Regrados e sensíveis à sociedade", "Eternos", "Inexistentes"], a: 1 }
+                ]
+            },
+            historia_sociedade: {
+                id: 'historia_sociedade', name: 'Fase 2: Fenômeno Sociocultural', icon: 'fa-globe', color: '#f59e0b',
+                learnChunks: [
+                    "O esporte não surgiu do nada; ele é um Fenômeno Sociocultural. Isso significa que ele acompanha as características do seu período histórico.",
+                    "Na Antiguidade, a principal manifestação esportiva foram os Jogos Gregos. Eles possuíam forte caráter religioso e honravam diferentes deuses.",
+                    "Tivemos os Jogos Olímpicos (Zeus), Jogos Píticos (Apolo), Jogos Nemeus (Heracles) e Ístmicos (Poseidon). O atletismo, lutas e corridas eram as atrações.",
+                    "Dando um salto para o Século 20, o esporte muda radicalmente. Ele se torna acessível às massas e vivencia um grande aumento de praticantes.",
+                    "No século 20 o esporte sofre um processo de Mercantilização. Ele adquire o status de espetáculo, gerando bilhões para fins políticos e comerciais."
+                ],
+                quiz: [
+                    { q: "Por que o esporte é um fenômeno sociocultural?", opts: ["Nunca muda", "Acompanha as características do seu período histórico", "É feito para a elite", "Independe da sociedade"], a: 1 },
+                    { q: "A principal manifestação esportiva da antiguidade foi:", opts: ["Jogos Pan-Americanos", "Copa do Mundo", "Jogos Olímpicos", "Super Bowl"], a: 2 },
+                    { q: "Os Jogos Olímpicos na Grécia Antiga eram realizados em honra a qual deus?", opts: ["Poseidon", "Apolo", "Zeus", "Ares"], a: 2 },
+                    { q: "Qual o foco dos Jogos Píticos realizados em Delfos?", opts: ["Força bruta (Heracles)", "Deus do Sol e Artes (Apolo)", "Deus dos Mares (Poseidon)", "Deus da Guerra"], a: 1 },
+                    { q: "Quais eram os esportes comuns na Grécia Antiga?", opts: ["Futebol e Vôlei", "Atletismo e Corridas de Quadrigas", "Basquete e Beisebol", "Ginástica Rítmica"], a: 1 },
+                    { q: "O elemento principal que vincula a cultura ao esporte é:", opts: ["A economia", "O jogo", "A política", "A saúde"], a: 1 },
+                    { q: "No século 20, o esporte deixou de ser restrito e se tornou:", opts: ["Extinto", "Virtual", "Acessível às massas", "Proibido"], a: 2 },
+                    { q: "O processo pelo qual o esporte se torna um espetáculo gerador de lucro é chamado de:", opts: ["Mercantilização", "Socialização", "Ludicidade", "Fairplay"], a: 0 },
+                    { q: "Grandes eventos esportivos são usados pelas nações com propósito:", opts: ["Apenas de lazer", "Político e comercial", "Estritamente religioso", "De saúde pública"], a: 1 },
+                    { q: "Sociedade e esporte se constituem de forma:", opts: ["Isolada", "Recíproca e relacional", "Obrigatória", "Invisível"], a: 1 }
+                ]
+            },
+            midia_esporte: {
+                id: 'midia_esporte', name: 'Fase 3: Mídia e Esporte', icon: 'fa-tv', color: '#10b981',
+                learnChunks: [
+                    "Vivemos na era da informação. A mídia produz bens esportivos para serem vendidos. O verdadeiro produto vendido é o público.",
+                    "O 'Esporte DA Mídia' é o modelo atual focado puramente nos interesses econômicos e comerciais.",
+                    "O 'Esporte DA Mídia' é caracterizado pela superficialidade, pela falação esportiva (polêmicas) e pela monocultura (ex: só falar de futebol).",
+                    "A mídia atinge a emoção do espectador. O evento transmitido passa por real, mas é uma construção, focada nos recortes de audiência.",
+                    "O modelo ideal seria o 'Esporte NA Mídia'. Um cenário com pluralidade, cobrindo várias modalidades e com criticidade.",
+                    "O 'Esporte NA Mídia' incluiria conteúdos científicos e trataria os atletas como seres humanos integrais, não máquinas."
+                ],
+                quiz: [
+                    { q: "Qual é o verdadeiro produto vendido aos patrocinadores pela mídia?", opts: ["O ingresso", "O público atraído", "A bola do jogo", "O atleta"], a: 1 },
+                    { q: "O que caracteriza a 'Monocultura Esportiva'?", opts: ["Dar espaço igual a todos", "Focar excessivamente em um único esporte", "Incentivar esportes radicais", "Não transmitir esportes"], a: 1 },
+                    { q: "O 'Esporte DA Mídia' valoriza mais o quê?", opts: ["A forma (imagem, polêmica) sobre o conteúdo", "A regra", "A saúde do atleta", "A tática"], a: 0 },
+                    { q: "A frase 'O evento passa por real, mas é uma construção' significa:", opts: ["O juiz manipula o jogo", "A mídia recorta a realidade para vender emoção", "Os jogadores são hologramas", "É tudo ao vivo sem cortes"], a: 1 },
+                    { q: "No 'Esporte DA Mídia', a discussão foca primariamente em:", opts: ["Ciência", "Falação esportiva superficial", "Sociologia", "Estatística imparcial"], a: 1 },
+                    { q: "Para garantir audiência, a mídia esportiva mira na:", opts: ["Lógica", "Emoção do espectador", "Concentração", "Memória"], a: 1 },
+                    { q: "Qual destas é uma característica do modelo 'Esporte NA Mídia'?", opts: ["Monocultura", "Falação vazia", "Cobertura plural de modalidades", "Atleta como mercadoria"], a: 2 },
+                    { q: "Como os atletas seriam retratados no 'Esporte NA Mídia'?", opts: ["Como máquinas", "Como seres humanos com voz ativa", "Por estatísticas", "Como vilões"], a: 1 },
+                    { q: "A presença de 'conteúdos científicos' pertence a qual modelo?", opts: ["Esporte DA Mídia", "Esporte NA Mídia", "Esporte Grego", "Esporte Arnoldiano"], a: 1 },
+                    { q: "Na Copa do Mundo, a mídia utiliza o apelo de:", opts: ["Símbolos de identidade nacional", "Análise matemática", "Ignorar bandeiras", "Silêncio absoluto"], a: 0 }
+                ]
+            },
+            dimensoes_sociais: {
+                id: 'dimensoes_sociais', name: 'Fase 4: Dimensões Sociais', icon: 'fa-users', color: '#ec4899',
+                learnChunks: [
+                    "O esporte é um direito de todos. Esse marco foi estabelecido pelo Manifesto do Esporte (1964) e confirmado pela Carta da Unesco (1978).",
+                    "No Brasil, a Constituição de 1988 oficializa que é dever do Estado fomentar práticas desportivas formais e não formais.",
+                    "O autor Tubino (2006) explica que o esporte se divide em 3 Dimensões Sociais: Educação, Lazer e Desempenho.",
+                    "Esporte Educação: formação cidadã. Esporte Lazer: diversão e bem-estar. Esporte de Desempenho: alto rendimento e medalhas.",
+                    "O esporte interage com várias áreas: Saúde (prevenção), Economia (movimenta bilhões), Política (identidade nacional) e Trabalho (liderança)."
+                ],
+                quiz: [
+                    { q: "Qual documento da UNESCO (1978) estabeleceu o esporte como direito?", opts: ["Carta Magna", "Carta Inter. de Educação Física e Esporte", "Manifesto Comunista", "Declaração de Indep."], a: 1 },
+                    { q: "No Brasil, qual documento garante o esporte como dever do Estado?", opts: ["CLT", "Estatuto da Criança", "Constituição de 1988", "Código Civil"], a: 2 },
+                    { q: "Segundo Tubino (2006), existem quantas dimensões sociais do esporte?", opts: ["Duas", "Três", "Quatro", "Cinco"], a: 1 },
+                    { q: "Quais são as 3 dimensões sociais do esporte?", opts: ["Educação, Lazer e Desempenho", "Competição, Dinheiro e Mídia", "Escolar, Profissional e Amador", "Ataque e Defesa"], a: 0 },
+                    { q: "A dimensão 'Esporte Educação' foca primariamente em:", opts: ["Lucro", "Formação cidadã e respeito", "Recordes", "Audiência"], a: 1 },
+                    { q: "Futebol no fim de semana para relaxar é o Esporte:", opts: ["Desempenho", "Mercantilizado", "Lazer", "Alto Rendimento"], a: 2 },
+                    { q: "Na relação Economia e Esporte, é correto afirmar:", opts: ["É irrelevante", "Gera empregos e movimenta bilhões", "Prejudica as cidades", "Só gera gastos"], a: 1 },
+                    { q: "Governos utilizam o esporte na Política para:", opts: ["Melhorar impostos", "Fortalecer identidade nacional e diplomacia", "Substituir escolas", "Isolar o país"], a: 1 },
+                    { q: "No Trabalho, a prática esportiva desenvolve:", opts: ["Isolamento", "Liderança e trabalho em equipe", "Agressividade", "Superficialidade"], a: 1 },
+                    { q: "O Manifesto do Esporte de 1964 foi importante porque:", opts: ["Baniu profissionais", "Reconheceu o esporte escolar e do homem comum", "Criou o futebol", "Acabou com as Olimpíadas"], a: 1 }
+                ]
+            }
+        };
+
+        /* ==========================================================================
+           2. ESTADO GERAL E SISTEMA DE PROGRESSÃO (FASES)
+           ========================================================================== */
+        const State = {
+            player: { xp: 0, level: 1, unlockedTopics: ['jogo_esporte'] },
+            currentTopic: null,
+            
+            init() {
+                let saved = localStorage.getItem('EduSport_Player_V4');
+                if(saved) {
+                    let p = JSON.parse(saved);
+                    this.player.xp = p.xp || 0;
+                    this.player.level = p.level || 1;
+                    this.player.unlockedTopics = p.unlockedTopics || ['jogo_esporte'];
+                }
+                this.updateHUD();
+            },
+            save() { localStorage.setItem('EduSport_Player_V4', JSON.stringify(this.player)); },
+            
+            addXP(amount) {
+                this.player.xp += amount;
+                let oldLevel = this.player.level;
+                this.player.level = Math.floor(this.player.xp / 100) + 1;
+                this.save();
+                this.updateHUD();
+            },
+            updateHUD() {
+                document.getElementById('hud-xp').innerHTML = `<i class="fa-solid fa-bolt"></i> ${this.player.xp} XP`;
+                document.getElementById('hud-level').innerText = `Lvl ${this.player.level}`;
+            },
+            unlockNext(currentId) {
+                let idx = TOPIC_ORDER.indexOf(currentId);
+                if(idx >= 0 && idx < TOPIC_ORDER.length - 1) {
+                    let nextId = TOPIC_ORDER[idx + 1];
+                    if(!this.player.unlockedTopics.includes(nextId)) {
+                        this.player.unlockedTopics.push(nextId);
+                        this.save();
+                        // Delay slight to allow quiz completion logic
+                        setTimeout(() => UI.showUnlock(DB[nextId].name), 500);
+                    }
+                }
+            }
+        };
+
+        const AudioEngine = {
+            synth: window.speechSynthesis,
+            speak(text, onEndCallback) {
+                this.stopSpeak();
+                let utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'pt-BR';
+                utterance.rate = 1.15; 
+                if(onEndCallback) utterance.onend = onEndCallback;
+                this.synth.speak(utterance);
+            },
+            stopSpeak() { if(this.synth.speaking) this.synth.cancel(); }
+        };
+
+        /* ==========================================================================
+           3. UI CORE CONTROLLER
+           ========================================================================== */
+        const UI = {
+            mode: '', 
+            setTheme(hex) { document.documentElement.style.setProperty('--theme-color', hex); },
+            
+            nav(screenId) {
+                document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+                document.getElementById(screenId).classList.add('active');
+                AudioEngine.stopSpeak(); 
+            },
+            
+            goHome() {
+                this.setTheme('#3b82f6');
+                ChallengeModule.stop();
+                this.nav('screen-home');
+            },
+            
+            openList(mode) {
+                this.mode = mode;
+                let cfg = {
+                    'learn': { t: 'Mapa Teórico', s: 'Complete as fases para evoluir.', c: 'var(--color-learn)' },
+                    'quiz': { t: 'Central de Avaliação', s: 'Ganhe XP nas fases liberadas.', c: 'var(--color-quiz)' }
+                };
+                
+                this.setTheme(cfg[mode].c);
+                document.getElementById('list-title').innerText = cfg[mode].t;
+                document.getElementById('list-subtitle').innerText = cfg[mode].s;
+                
+                const grid = document.getElementById('topics-grid');
+                grid.innerHTML = '';
+                
+                Object.values(DB).forEach(topic => {
+                    const isUnlocked = State.player.unlockedTopics.includes(topic.id);
+                    const btn = document.createElement('div');
+                    btn.className = `card glass topic-btn ${isUnlocked ? '' : 'locked'}`;
+                    btn.style.setProperty('--topic-color', topic.color);
+                    
+                    let iconHtml = isUnlocked ? `<i class="fa-solid ${topic.icon}" style="font-size: 1.4rem; margin:0; width:30px;"></i>` : `<i class="fa-solid fa-lock" style="font-size: 1.4rem; margin:0; width:30px;"></i>`;
+                    
+                    btn.innerHTML = `${iconHtml} <span style="flex:1;">${topic.name}</span> <i class="fa-solid fa-chevron-right" style="font-size:0.9rem; opacity:0.3; margin:0;"></i>`;
+                    if(isUnlocked) btn.onclick = () => this.launchModule(topic.id);
+                    
+                    grid.appendChild(btn);
+                });
+                
+                this.nav('screen-list');
+            },
+            
+            launchModule(topicId) {
+                State.currentTopic = DB[topicId];
+                this.setTheme(State.currentTopic.color);
+                
+                if(this.mode === 'learn') LearnModule.setup();
+                else if(this.mode === 'quiz') QuizModule.setup(document.getElementById('quiz-container-main'), false);
+            },
+            
+            showUnlock(name) {
+                const overlay = document.getElementById('overlay-msg');
+                document.getElementById('overlay-title').innerText = "Fase Desbloqueada!";
+                document.getElementById('overlay-title').style.color = "var(--color-xp)";
+                document.getElementById('overlay-desc').innerText = `Você liberou o acesso a: ${name}.`;
+                document.getElementById('overlay-icon').className = "fa-solid fa-unlock";
+                document.getElementById('overlay-icon').style.color = "var(--color-xp)";
+                overlay.classList.add('active');
+            },
+            
+            showWinner(msg, submsg, isDefeat) {
+                const overlay = document.getElementById('overlay-msg');
+                document.getElementById('overlay-title').innerText = msg;
+                document.getElementById('overlay-title').style.color = isDefeat ? "var(--color-alert)" : "var(--color-xp)";
+                document.getElementById('overlay-desc').innerText = submsg;
+                document.getElementById('overlay-icon').className = isDefeat ? "fa-solid fa-skull-crossbones" : "fa-solid fa-trophy";
+                document.getElementById('overlay-icon').style.color = isDefeat ? "var(--color-alert)" : "var(--color-challenge)";
+                overlay.classList.add('active');
+            },
+            closeOverlay() { document.getElementById('overlay-msg').classList.remove('active'); }
+        };
+
+        /* ==========================================================================
+           4. MÓDULO APRENDER (Texto guiado)
+           ========================================================================== */
+        const LearnModule = {
+            chunks: [], chunkIdx: 0, isTyping: false, talkId: 0,
+            
+            setup() {
+                document.getElementById('learn-title').innerText = State.currentTopic.name;
+                document.getElementById('learn-quiz-container').innerHTML = ''; 
+                this.chunks = State.currentTopic.learnChunks;
+                this.chunkIdx = 0;
+                UI.nav('screen-learn');
+                this.playChunk();
+            },
+            playChunk() {
+                if(this.chunkIdx >= this.chunks.length) { this.finishLearn(); return; }
+                
+                let text = this.chunks[this.chunkIdx];
+                const el = document.getElementById('learn-text');
+                const btnNext = document.getElementById('btn-next-chunk');
+                
+                el.innerHTML = ""; btnNext.disabled = true; this.isTyping = true;
+                this.talkId++; let currentTalkId = this.talkId;
+                
+                AudioEngine.speak(text, () => { if(currentTalkId === this.talkId) btnNext.disabled = false; });
+
+                let i = 0;
+                const type = () => {
+                    if(currentTalkId !== this.talkId) return;
+                    if(i < text.length) {
+                        el.innerHTML += text.charAt(i); i++;
+                        setTimeout(type, 18);
+                    } else {
+                        this.isTyping = false; btnNext.disabled = false; 
+                    }
+                };
+                type();
+            },
+            nextChunk() {
+                if(this.isTyping) {
+                    this.isTyping = false; this.talkId++;
+                    document.getElementById('learn-text').innerHTML = this.chunks[this.chunkIdx];
+                    AudioEngine.stopSpeak();
+                    document.getElementById('btn-next-chunk').disabled = false;
+                } else {
+                    this.chunkIdx++; this.playChunk();
+                }
+            },
+            skipAudio() { AudioEngine.stopSpeak(); },
+            finishLearn() {
+                AudioEngine.stopSpeak();
+                document.getElementById('learn-text').innerHTML = "<strong>Fase Teórica Concluída!</strong><br><br>Você revisou todos os conceitos fundamentais. Vamos realizar um mini-teste rápido de 4 perguntas para fixar a memória e desbloquear a próxima fase.";
+                document.getElementById('btn-next-chunk').style.display = 'none';
+                document.getElementById('btn-skip-audio').style.display = 'none';
+                
+                let btn = document.createElement('button');
+                btn.className = 'btn'; btn.style.background = 'var(--color-quiz)'; btn.style.borderColor = 'var(--color-quiz)';
+                btn.innerHTML = `<i class="fa-solid fa-brain"></i> Iniciar Mini-Teste (4Q)`;
+                btn.onclick = () => {
+                    document.getElementById('btn-next-chunk').style.display = 'inline-flex';
+                    document.getElementById('btn-skip-audio').style.display = 'inline-flex';
+                    QuizModule.setup(document.getElementById('learn-quiz-container'), true); // true = 4 perguntas apenas
+                };
+                
+                document.getElementById('learn-quiz-container').appendChild(btn);
+                setTimeout(()=> document.getElementById('learn-scroll-area').scrollTop = document.getElementById('learn-scroll-area').scrollHeight, 100);
+            }
+        };
+
+        /* ==========================================================================
+           5. MÓDULO QUIZ (Dinâmico para 10 Q ou 4 Q)
+           ========================================================================== */
+        const QuizModule = {
+            questions: [], qIdx: 0, targetContainer: null,
+            
+            setup(targetDiv, isMiniTest) {
+                this.targetContainer = targetDiv;
+                let allQ = [...State.currentTopic.quiz];
+                allQ.sort(() => Math.random() - 0.5);
+                
+                // Se for Avaliação Mestre = 10 perguntas. Se for Mini-teste = 4.
+                let amount = isMiniTest ? 4 : 10;
+                this.questions = allQ.slice(0, amount); 
+                this.qIdx = 0;
+                
+                if(!isMiniTest) {
+                    document.getElementById('quiz-title').innerText = "Avaliação: " + State.currentTopic.name;
+                    UI.nav('screen-quiz');
+                }
+                this.render();
+            },
+            render() {
+                if(this.qIdx >= this.questions.length) { this.finish(); return; }
+                
+                let q = this.questions[this.qIdx];
+                let progressPct = ((this.qIdx) / this.questions.length) * 100;
+                
+                this.targetContainer.innerHTML = `
+                    <div class="quiz-panel glass" style="display:block;">
+                        <div class="quiz-header">
+                            <span>Questão ${this.qIdx + 1} de ${this.questions.length}</span>
+                            <span style="color: var(--color-xp);"><i class="fa-solid fa-bolt"></i> +10 XP</span>
+                        </div>
+                        <div class="progress-bar-bg"><div class="progress-bar" style="width: ${progressPct}%"></div></div>
+                        <div class="q-text">${q.q}</div>
+                        <div class="options-grid" id="dynamic-quiz-opts"></div>
+                    </div>
+                `;
+                
+                const optsBox = document.getElementById('dynamic-quiz-opts');
+                q.opts.forEach((optText, index) => {
+                    let b = document.createElement('button');
+                    b.className = 'opt-btn';
+                    b.innerHTML = `<span style="opacity:0.4; font-weight:800; width:20px;">${['A','B','C','D'][index]}.</span> ${optText}`;
+                    b.onclick = () => this.verify(index === q.a, index, q.a, b, optsBox);
+                    optsBox.appendChild(b);
+                });
+
+                if(this.targetContainer.id === 'learn-quiz-container') {
+                    document.getElementById('learn-scroll-area').scrollTop = document.getElementById('learn-scroll-area').scrollHeight;
+                }
+            },
+            verify(isCorrect, selectedIdx, correctIdx, btnEl, optsBox) {
+                const allBtns = optsBox.querySelectorAll('.opt-btn');
+                allBtns.forEach(b => b.disabled = true);
+                
+                if(isCorrect) {
+                    btnEl.classList.add('correct'); State.addXP(10);
+                } else {
+                    btnEl.classList.add('wrong'); allBtns[correctIdx].classList.add('reveal');
+                }
+                setTimeout(() => { this.qIdx++; this.render(); }, isCorrect ? 1200 : 2500); 
+            },
+            finish() {
+                this.targetContainer.innerHTML = `
+                    <div class="quiz-panel glass" style="display:block; text-align:center;">
+                        <i class="fa-solid fa-shield-halved" style="font-size: 4rem; color: var(--color-quiz); margin-bottom:1rem;"></i>
+                        <h3 style="font-size: 1.5rem; margin-bottom: 1rem;">Treinamento Concluído!</h3>
+                        <p style="color: var(--text-muted); margin-bottom: 2rem;">Você reforçou suas conexões neurais com sucesso.</p>
+                        <button class="btn" style="background: var(--color-xp); border-color: var(--color-xp); color: #000; font-size:1.1rem; padding: 0.8rem 2rem;" onclick="UI.goHome()">
+                            <i class="fa-solid fa-house"></i> Retornar à Base
+                        </button>
+                    </div>
+                `;
+                if(this.targetContainer.id === 'learn-quiz-container') {
+                    document.getElementById('learn-scroll-area').scrollTop = document.getElementById('learn-scroll-area').scrollHeight;
+                }
+                
+                // Desbloqueia próximo tópico
+                State.unlockNext(State.currentTopic.id);
+            }
+        };
+
+        /* ==========================================================================
+           6. MÓDULO DESAFIO (SETUP CUSTOMIZÁVEL, ARENA COMPACTA, BOT IA)
+           ========================================================================== */
+        const ChallengeModule = {
+            questions: [], scorePlayer: 0, scoreBot: 0, timer: null, timeLeft: 10, limit: 10, currentRound: 0,
+            
+            tauntsStart: [
+                "Estou processando sua derrota. 😏",
+                "Você escolheu sofrer? Tudo bem.",
+                "Quantas perguntas? Não importa, eu venço."
+            ],
+            
+            setup() {
+                UI.setTheme('#8b5cf6');
+                document.getElementById('chal-setup-panel').style.display = 'block';
+                document.getElementById('chal-game-panel').style.display = 'none';
+                UI.nav('screen-challenge');
+            },
+
+            start(amount) {
+                this.limit = amount; this.currentRound = 0;
+                this.scorePlayer = 0; this.scoreBot = 0; this.updateScore();
+                
+                // Coleta de todos os tópicos desbloqueados
+                this.questions = [];
+                State.player.unlockedTopics.forEach(tId => {
+                    DB[tId].quiz.forEach(q => this.questions.push({...q, tag: DB[tId].name.split(': ')[1]}));
+                });
+                
+                // Se o usuário não tiver liberado muito, e pediu 20, pode faltar. Duplicamos pra garantir ou ajustamos.
+                if(this.questions.length < amount) {
+                    let diff = amount - this.questions.length;
+                    let extra = [...this.questions].sort(()=>Math.random()-0.5).slice(0,diff);
+                    this.questions = this.questions.concat(extra);
+                }
+                
+                this.questions.sort(() => Math.random() - 0.5);
+                this.questions = this.questions.slice(0, amount);
+                
+                document.getElementById('chal-setup-panel').style.display = 'none';
+                document.getElementById('chal-game-panel').style.display = 'flex';
+                document.getElementById('chal-arena').style.display = 'flex';
+                document.getElementById('chal-bot-thinking').style.display = 'none';
+                
+                this.showTaunt(this.tauntsStart[Math.floor(Math.random() * this.tauntsStart.length)]);
+                setTimeout(() => this.nextRound(), 2500); 
+            },
+            
+            showTaunt(text) {
+                const box = document.getElementById('chal-taunt');
+                const span = document.getElementById('chal-taunt-text');
+                box.style.animation = 'none'; void box.offsetWidth; box.style.animation = 'fadeIn 0.5s ease';
+                span.innerText = text; AudioEngine.speak(text);
+            },
+
+            updateScore() {
+                document.getElementById('chal-score-player').innerText = this.scorePlayer;
+                document.getElementById('chal-score-bot').innerText = this.scoreBot;
+            },
+            
+            nextRound() {
+                clearInterval(this.timer);
+                if(this.currentRound >= this.limit || this.questions.length === 0) {
+                    this.triggerEndgame(); return;
+                }
+                
+                document.getElementById('chal-arena').style.display = 'flex';
+                document.getElementById('chal-bot-thinking').style.display = 'none';
+                
+                let q = this.questions.pop();
+                this.currentRound++;
+                document.getElementById('chal-topic-tag').innerHTML = `Rodada ${this.currentRound}/${this.limit} - <i class="fa-solid fa-tag"></i> ${q.tag}`;
+                document.getElementById('chal-q-text').innerText = q.q;
+                
+                const optsBox = document.getElementById('chal-options'); optsBox.innerHTML = '';
+                
+                q.opts.forEach((optText, index) => {
+                    let b = document.createElement('button'); b.className = 'opt-btn'; b.innerText = optText;
+                    b.onclick = () => this.handleAnswer(index === q.a, b, q.a);
+                    optsBox.appendChild(b);
+                });
+                
+                this.startTimer(q.a);
+            },
+            
+            startTimer(correctIdx) {
+                this.timeLeft = 10;
+                const bar = document.getElementById('chal-timer-bar');
+                const text = document.getElementById('chal-timer-text');
+                text.innerText = this.timeLeft + 's';
+                bar.style.width = '100%'; bar.style.background = 'var(--color-challenge)';
+                
+                void bar.offsetWidth; 
+                
+                this.timer = setInterval(() => {
+                    this.timeLeft--; text.innerText = this.timeLeft + 's';
+                    let pct = (this.timeLeft / 10) * 100;
+                    bar.style.width = pct + '%';
+                    if(pct < 40) bar.style.background = 'var(--color-alert)';
+                    
+                    if(this.timeLeft <= 0) {
+                        clearInterval(this.timer); this.botTurn(false, correctIdx); 
+                    }
+                }, 1000);
+            },
+            
+            handleAnswer(isCorrect, btnEl, correctIdx) {
+                clearInterval(this.timer);
+                document.querySelectorAll('#chal-options .opt-btn').forEach(b => b.disabled = true);
+                
+                if(isCorrect) {
+                    btnEl.classList.add('correct');
+                    this.scorePlayer += 10; State.addXP(5); this.updateScore();
+                    setTimeout(() => this.nextRound(), 1200);
+                } else {
+                    btnEl.classList.add('wrong');
+                    this.botTurn(true, correctIdx);
+                }
+            },
+            
+            botTurn(playerMissed, correctIdx) {
+                document.getElementById('chal-arena').style.display = 'none';
+                document.getElementById('chal-bot-thinking').style.display = 'flex';
+                
+                setTimeout(() => {
+                    this.scoreBot += 10;
+                    document.getElementById('chal-bot-thinking').innerHTML = `<div class="bot-thinking" style="color: var(--color-alert);"><i class="fa-solid fa-robot"></i> +10 EduBot</div>`;
+                    this.updateScore();
+                    this.showTaunt("Fácil. Sua vez.");
+                    
+                    setTimeout(() => {
+                        document.getElementById('chal-bot-thinking').innerHTML = `<div class="bot-thinking"><i class="fa-solid fa-microchip"></i> EduBot Analisando<div class="dot-flashing"></div></div>`;
+                        this.nextRound();
+                    }, 2000);
+                }, 1500); 
+            },
+            
+            stop() { clearInterval(this.timer); },
+            
+            triggerEndgame() {
+                if (this.scorePlayer >= this.scoreBot && this.scorePlayer > 0) {
+                    this.showTaunt("Iniciando Protocolo de Trapaça... 💻✨");
+                    document.getElementById('chal-arena').style.display = 'none';
+                    document.getElementById('chal-bot-thinking').style.display = 'flex';
+                    document.getElementById('chal-bot-thinking').innerHTML = `<div class="bot-thinking" style="color: var(--color-alert);"><i class="fa-solid fa-skull"></i> SOBRESCREVENDO DADOS...</div>`;
+                    
+                    setTimeout(() => {
+                        this.scoreBot = this.scorePlayer + 999; this.updateScore();
+                        this.finish("Derrota Absoluta!", `Você: ${this.scorePlayer} | EduBot: ${this.scoreBot}\n\n"A máquina SEMPRE vence."`);
+                    }, 2500);
+                } else {
+                    this.finish("Você foi Esmagado!", `Você: ${this.scorePlayer} | EduBot: ${this.scoreBot}`);
+                }
+            },
+
+            finish(title, sub) {
+                UI.showWinner(title, sub, true);
+                setTimeout(() => UI.goHome(), 5000); 
+            }
+        };
+
+        /* ==========================================================================
+           7. AMBIENTE E INICIALIZAÇÃO GERAL (Partículas)
+           ========================================================================== */
+        const initParticles = () => {
+            const pCanvas = document.getElementById('particles-bg');
+            const pCtx = pCanvas.getContext('2d');
+            let pArray = [];
+
+            const resizeP = () => { pCanvas.width = window.innerWidth; pCanvas.height = window.innerHeight; };
+            window.addEventListener('resize', resizeP); resizeP();
+
+            class Particle {
+                constructor() {
+                    this.x = Math.random() * pCanvas.width;
+                    this.y = Math.random() * pCanvas.height;
+                    this.vx = (Math.random() - 0.5) * 0.15; 
+                    this.vy = (Math.random() - 0.5) * 0.15;
+                    this.size = Math.random() * 2;
+                    this.alpha = Math.random() * 0.2 + 0.05;
+                    this.alphaChange = (Math.random() * 0.005) + 0.002;
+                }
+                update() {
+                    this.x += this.vx; this.y += this.vy;
+                    if(this.x < 0) this.x = pCanvas.width; if(this.x > pCanvas.width) this.x = 0;
+                    if(this.y < 0) this.y = pCanvas.height; if(this.y > pCanvas.height) this.y = 0;
+                    
+                    this.alpha += this.alphaChange;
+                    if(this.alpha <= 0.05 || this.alpha >= 0.3) this.alphaChange *= -1;
+                }
+                draw() {
+                    pCtx.globalAlpha = this.alpha;
+                    pCtx.fillStyle = '#e2e8f0';
+                    pCtx.beginPath();
+                    pCtx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                    pCtx.fill();
+                }
+            }
+
+            for(let i = 0; i < 50; i++) pArray.push(new Particle());
+
+            const animP = () => {
+                pCtx.clearRect(0, 0, pCanvas.width, pCanvas.height);
+                pArray.forEach(p => { p.update(); p.draw(); });
+                requestAnimationFrame(animP);
+            };
+            animP();
+        };
+
+        window.onload = () => {
+            State.init();
+            initParticles();
+        };
+    </script>
+</body>
+</html>
